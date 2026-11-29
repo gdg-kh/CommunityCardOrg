@@ -63,5 +63,10 @@
     "community": "KSDG",
     "color": "#4285F4",
     "events": []
+  },
+  {
+    "community": "g0v 台灣零時政府",
+    "color": "#808080",
+    "events": []
   }
 ]
