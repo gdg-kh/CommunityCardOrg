@@ -800,6 +800,14 @@
     "color": "#34A853"
   },
   {
+    "date": "2026-12-19",
+    "community": "KIMU 高雄獨立遊戲開發者聚會",
+    "title": "KIMU 之南部人下班來聊遊戲",
+    "description": "暫定，活動頁還沒開",
+    "link": "https://www.facebook.com/groups/kimugroup",
+    "color": "#34A853"
+  },
+  {
     "date": "2026-05-13",
     "community": "GDG Kaohsiung",
     "title": "Build with AI 2026 高雄場",
@@ -925,6 +933,14 @@
     "title": "高雄 WordPress 小聚 2026/11",
     "description": "你的網站在 AI 時代如何建立數位軌跡 by KAIROS ENGINE",
     "link": "https://www.meetup.com/kaohsiung-wordpress-meetup/events/317336764",
+    "color": "#4285F4"
+  },
+  {
+    "date": "2026-12-15",
+    "community": "高雄 WordPress",
+    "title": "高雄 WordPress 小聚 2026/12",
+    "description": "暫定，活動頁還沒開",
+    "link": "https://www.meetup.com/kaohsiung-wordpress-meetup/",
     "color": "#4285F4"
   },
   {
@@ -1504,6 +1520,14 @@
     "color": "#FA3C0A"
   },
   {
+    "date": "2026-12-22",
+    "community": "PyLadies Kaohsiung",
+    "title": "當 AI 越來越強、開發越來越快：我們該如何守住安全的邊界？",
+    "description": "技術經驗分享",
+    "link": "https://kaohsiung.pyladies.com/events/pyladieskh202612/",
+    "color": "#FA3C0A"
+  },
+  {
     "date": "2026-08-03",
     "community": "K.NET",
     "title": "軟體開發‧雲端‧AI‧職涯",
@@ -1632,6 +1656,38 @@
     "color": "#F9AB00"
   },
   {
+    "date": "2026-12-07",
+    "community": "K.NET",
+    "title": "軟體開發‧雲端‧AI‧職涯",
+    "description": "星巴克常態聚會交流",
+    "link": "https://www.facebook.com/k.net.io",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-14",
+    "community": "K.NET",
+    "title": "軟體開發‧雲端‧AI‧職涯",
+    "description": "星巴克常態聚會交流",
+    "link": "https://www.facebook.com/k.net.io",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-21",
+    "community": "K.NET",
+    "title": "軟體開發‧雲端‧AI‧職涯",
+    "description": "星巴克常態聚會交流",
+    "link": "https://www.facebook.com/k.net.io",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-28",
+    "community": "K.NET",
+    "title": "軟體開發‧雲端‧AI‧職涯",
+    "description": "星巴克常態聚會交流",
+    "link": "https://www.facebook.com/k.net.io",
+    "color": "#F9AB00"
+  },
+  {
     "date": "2026-08-05",
     "community": "VSCP 粉鳥趴",
     "title": "氛圍工作者交流趴",
@@ -1753,6 +1809,30 @@
   },
   {
     "date": "2026-11-25",
+    "community": "VSCP 粉鳥趴",
+    "title": "氛圍工作者交流趴",
+    "description": "個人工作者（室）運作、經營、AI 輔助開發、創作、AI 學習與應用",
+    "link": "https://www.facebook.com/groups/vscp.tw",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-16",
+    "community": "VSCP 粉鳥趴",
+    "title": "氛圍工作者交流趴",
+    "description": "個人工作者（室）運作、經營、AI 輔助開發、創作、AI 學習與應用",
+    "link": "https://www.facebook.com/groups/vscp.tw",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-23",
+    "community": "VSCP 粉鳥趴",
+    "title": "氛圍工作者交流趴",
+    "description": "個人工作者（室）運作、經營、AI 輔助開發、創作、AI 學習與應用",
+    "link": "https://www.facebook.com/groups/vscp.tw",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-",
     "community": "VSCP 粉鳥趴",
     "title": "氛圍工作者交流趴",
     "description": "個人工作者（室）運作、經營、AI 輔助開發、創作、AI 學習與應用",
