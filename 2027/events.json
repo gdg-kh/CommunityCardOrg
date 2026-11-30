@@ -67,6 +67,14 @@
   {
     "community": "g0v 台灣零時政府",
     "color": "#808080",
-    "events": []
+    "events": [
+      {
+        "date": "2027-01-09",
+        "title": "第柒拾陸次高屏共振黑客松 g0v",
+        "description": "A g0v hackathon is a collaborative event organized by the g0v (pronounced “gov zero”) community",
+        "link": "https://g0v.hackmd.io/@jothon/HymEPDZHJg",
+        "mode": "onsite"
+      }
+    ]
   }
 ]
