@@ -35,7 +35,7 @@ async function generateOGImage() {
     try {
         console.log('🚀 開始生成 OG 圖片...\n');
 
-        // 1. 決定目標年月（命令列參數 > OG_TARGET_DATE 環境變數 > 台灣當前時間，2027 年以前預設為 2027-01）
+        // 1. 決定目標年月（命令列參數 > OG_TARGET_DATE 環境變數 > 台灣當前時間）
         const argDate = process.argv[2] || process.env.OG_TARGET_DATE || '';
         let currentYear;
         let currentMonth;
@@ -50,13 +50,8 @@ async function generateOGImage() {
         } else {
             const taipeiNow = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date());
             const [y, m] = taipeiNow.split('-').map(Number);
-            if (y < 2027) {
-                currentYear = 2027;
-                currentMonth = 1;
-            } else {
-                currentYear = y;
-                currentMonth = m;
-            }
+            currentYear = y;
+            currentMonth = m;
         }
 
         console.log(`📅 目標月份: ${currentYear} 年 ${currentMonth} 月`);

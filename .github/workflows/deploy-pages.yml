@@ -30,7 +30,7 @@ jobs:
           node scripts/generate-og-images.js
           CURRENT_YM=$(TZ=Asia/Taipei date +%Y-%m)
           if [[ "$CURRENT_YM" == 2026-* ]]; then
-            OG_TARGET_DATE="$CURRENT_YM" node scripts/generate-og-images.js
+            OG_TARGET_DATE="2027-01" node scripts/generate-og-images.js
           fi
       - name: Inject UTM tracking into events.json / data.json
         run: node scripts/add-tracking.mjs
