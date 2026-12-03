@@ -155,8 +155,8 @@
     "date": "2025-12-30",
     "community": "開發者 Buffet",
     "title": "開發者 Café",
-    "description": "12 月聚會",
-    "link": "https://www.facebook.com/groups/buffet.dev/",
+    "description": "SantaCode 2025 聖誕交換程式碼：今年聖誕節，我們來線上交換程式碼吧！歡迎來 12/30 的開發者 Café 與我們一起現場同樂\n",
+    "link": "https://www.facebook.com/events/1523493785581762/",
     "color": "#4285F4"
   },
   {
@@ -1187,8 +1187,8 @@
     "date": "2026-11-24",
     "community": "開發者 Buffet",
     "title": "開發者 Café",
-    "description": "11 月聚會",
-    "link": "https://www.facebook.com/groups/buffet.dev",
+    "description": "快快樂樂瞭解超小型計算機組織結構：介紹超小型電腦的組織結構和瞭解網路驅動是怎麼在電腦裡面實現的，現場也會展示一些實體玩具",
+    "link": "https://www.facebook.com/events/1483730363668758/",
     "color": "#4285F4"
   },
   {
@@ -1200,11 +1200,19 @@
     "color": "#EA4335"
   },
   {
+    "date": "2026-12-25",
+    "community": "GDG Kaohsiung",
+    "title": "SantaCode 2026 聖誕交換程式碼",
+    "description": "今年聖誕節，我們來線上交換程式碼吧！也歡迎一起來現場與我們同樂",
+    "link": "https://gdg-kh.github.io/SantaCode/2026/",
+    "color": "#EA4335"
+  },
+  {
     "date": "2026-12-29",
     "community": "開發者 Buffet",
     "title": "開發者 Café",
-    "description": "12 月聚會",
-    "link": "https://www.facebook.com/groups/buffet.dev",
+    "description": "AI Vibe coding 工作術大亂鬥第二季：大亂鬥第二季來了！繼上次分享後過了近一年，大家的 AI 工作流有什麼改變嗎？從還有沒有人類 Code review 到你的 AI 團隊有多大，再到如何 PUA AI，歡迎與我們一起分享任何心得",
+    "link": "https://www.facebook.com/events/1469999125262011/",
     "color": "#4285F4"
   },
   {
@@ -1477,6 +1485,30 @@
     "title": "每天都在做⼀樣的事︖讓 AI 幫你⾃動完成",
     "description": "",
     "link": "https://miso.tw/zh/e/pdfexcelemail-ai-copy",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-06",
+    "community": "Second Space",
+    "title": "從程式碼到客戶：如何在台灣賣出你的產品？",
+    "description": "你可能已經有產品或 MVP，卻還沒有付費客戶；在其他市場都有客戶，唯獨台灣沒有；或是台灣買家總是遲遲不點頭。花一個下午，和 Roll On 的 Vivian Lee 一起找出誰願意付費，再釐清在台灣做業務與行銷的正確順序。",
+    "link": "https://miso.tw/zh/e/who-will-pay-selling-in-taiwan-early-founders",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-10",
+    "community": "Second Space",
+    "title": "高雄 LOOP－科技 Demo 之夜",
+    "description": "下一個顛覆市場的新創，可能正在高雄悄悄誕生，只是你還沒聽說。來參加一晚的現場 Demo，認識台灣與國際創辦人，以及正在招募開發者和設計師的公司。不必是執行長，只要帶著 好奇心 來就好。",
+    "link": "https://miso.tw/zh/e/https://miso.tw/zh/e/loop-kaohsiung-tech-demos-founders-talent",
+    "color": "#F9AB00"
+  },
+  {
+    "date": "2026-12-18",
+    "community": "Second Space",
+    "title": "Christmas Tech Night, Kaohsiung",
+    "description": "Second Space 將舉辦為高雄科技人員的聖誕派對：包括工程師、設計師、創始人、開發者，以及任何對科技感興趣的人。在年末，與志同道合的朋友們，享受節日氣氛，並參與一些有趣的活動，讓大家更專注於實際操作。",
+    "link": "https://miso.tw/zh/e/christmas-tech-night-second-space-red",
     "color": "#F9AB00"
   },
   {
