@@ -290,15 +290,31 @@
                 fetch("../2026/events.json")
                   .then((r) => (r.ok ? r.json() : []))
                   .catch(() => []),
-                fetch("events.json").then((r) => r.json()),
-                fetch("holidays.json").then((r) => r.json()),
+                fetch("events.json").then((r) => {
+                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                  return r.json();
+                }),
+                fetch("../2026/holidays.json")
+                  .then((r) => (r.ok ? r.json() : []))
+                  .catch(() => []),
+                fetch("holidays.json").then((r) => {
+                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                  return r.json();
+                }),
               ])
-                .then(([events2026, events2027, holidays]) => {
+                .then(([events2026, events2027, holidays2026, holidays2027]) => {
                   allEvents = [
                     ...normalizeEvents(events2026),
                     ...normalizeEvents(events2027),
                   ].sort((a, b) => a.date.localeCompare(b.date));
-                  holidayMap = new Map(holidays.map((h) => [h.date, h.name]));
+                  holidayMap = new Map(
+                    [
+                      ...(Array.isArray(holidays2026) ? holidays2026 : []),
+                      ...(Array.isArray(holidays2027) ? holidays2027 : []),
+                    ]
+                      .filter((h) => h && typeof h.date === "string")
+                      .map((h) => [h.date, h.name]),
+                  );
                   renderCalendar();
                 })
                 .catch((error) => {

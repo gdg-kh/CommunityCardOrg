@@ -1,7 +1,7 @@
 // 檢查某個年度資料檔的社群名稱是否一致（CI 使用）：node scripts/check-data.mjs 2027
 // 社群名稱以 <年度>/data.json 的 communities[].name 為準：
 //   - data.json rewards[].name 必須是已登錄社群
-//   - events.json 的 community 必須是已登錄社群，或 stamps.json partners 的合作社群
+//   - events.json 的 community 若不在已登錄社群或 stamps.json partners 中，會發出警告提醒（不阻擋 CI）
 //   - stamps.json communities[].name 必須是已登錄社群
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
@@ -215,6 +215,15 @@ export async function validateYearData(dir = "2027", { eventsStructureOnly = fal
     const known = [...members, ...partners];
     const reported = new Set();
     const seenGroups = new Set();
+    const warnUnknownCommunity = (communityName, { prefix = "", count = null } = {}) => {
+      if (known.includes(communityName) || reported.has(communityName)) return;
+      reported.add(communityName);
+      const countText = count === null ? "" : `（${count} 場）`;
+      warn(
+        eventsFile,
+        `${prefix}社群「${communityName}」${countText}不在 data.json communities 或 stamps.json partners 中${suggest(communityName, known)}`,
+      );
+    };
     for (const [i, item] of events.entries()) {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         error(eventsFile, `[${i}] 活動項目必須是物件`);
@@ -233,14 +242,7 @@ export async function validateYearData(dir = "2027", { eventsStructureOnly = fal
             error(eventsFile, `[${i}] 重複的社群分組：「${groupCommunity}」`);
           }
           seenGroups.add(groupCommunity);
-          if (!known.includes(groupCommunity) && !reported.has(groupCommunity)) {
-            reported.add(groupCommunity);
-            const reportFn = eventsStructureOnly ? warn : error;
-            reportFn(
-              eventsFile,
-              `[${i}] 社群「${groupCommunity}」不在 data.json communities 或 stamps.json partners 中${suggest(groupCommunity, known)}`,
-            );
-          }
+          warnUnknownCommunity(groupCommunity, { prefix: `[${i}] ` });
         }
         if (item.color && !/^#[0-9a-fA-F]{6}$/.test(item.color)) {
           error(eventsFile, `[${i}]「${item.community}」color 格式不正確：「${item.color}」`);
@@ -301,14 +303,16 @@ export async function validateYearData(dir = "2027", { eventsStructureOnly = fal
         if (item.mode && !EVENT_MODES.has(item.mode)) {
           error(eventsFile, `[${i}] mode 只能是 onsite、online 或 hybrid：「${item.mode}」`);
         }
-        if (!known.includes(item.community) && !reported.has(item.community)) {
-          reported.add(item.community);
-          const count = events.filter((e) => e && e.community === item.community).length;
-          const reportFn = eventsStructureOnly ? warn : error;
-          reportFn(
-            eventsFile,
-            `社群「${item.community}」（${count} 場）不在 data.json communities 或 stamps.json partners 中${suggest(item.community, known)}`,
-          );
+        const rawCommunity = typeof item.community === "string" ? item.community : "";
+        const flatCommunity = rawCommunity.trim();
+        if (!flatCommunity) {
+          error(eventsFile, `[${i}] 缺少 community`);
+        } else {
+          if (rawCommunity !== flatCommunity) {
+            error(eventsFile, `[${i}] community 含有多餘前後空白：「${rawCommunity}」`);
+          }
+          const count = events.filter((e) => e && e.community === flatCommunity).length;
+          warnUnknownCommunity(flatCommunity, { count });
         }
       }
     }

@@ -1,6 +1,6 @@
 {
   "name": "community-card-org",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "高雄社群名牌卡 - 社群月曆 OG 圖生成",
   "type": "module",
   "scripts": {

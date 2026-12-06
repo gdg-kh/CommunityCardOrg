@@ -65,7 +65,7 @@
 
 `.github/workflows/check-data.yml` 會在 PR 時執行 `npm run check:data`（`scripts/check-data.mjs`，預設檢查 2027，可用 `node scripts/check-data.mjs <年度>` 指定），檢查：
 
-*   `data.json` 的 `rewards`、`events.json` 的 `community`、`stamps.json` 的社群名稱都對得上 `data.json` 的 `communities`（或 `stamps.json` 的 `partners`）
+*   `data.json` 的 `rewards` 與 `stamps.json` 的社群名稱是否對得上 `data.json` 的 `communities`（若有不在名單中的 `events.json` 社群，則發出警告提醒而不阻擋 CI）
 *   `stamps.json` 的 id、印章圖檔、variant、公鑰格式，以及有沒有誤放私鑰
 
 ---
