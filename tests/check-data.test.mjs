@@ -8,6 +8,7 @@ import { validateYearData } from "../scripts/check-data.mjs";
 test("validateYearData passes on repository 2027 and 2026 (--events-structure)", async () => {
   const res2027 = await validateYearData("2027");
   assert.equal(res2027.errors.length, 0);
+  assert.ok(res2027.warnings.some((w) => w.msg.includes("g0v 台灣零時政府")));
 
   const res2026 = await validateYearData("2026", { eventsStructureOnly: true });
   assert.equal(res2026.errors.length, 0);
@@ -101,9 +102,58 @@ test("validateYearData handles null entries in flat events format with unknown c
     );
 
     const res = await validateYearData(tmpDir);
-    const msgs = res.errors.map((e) => e.msg);
-    assert.ok(msgs.some((m) => m.includes("活動項目必須是物件")));
-    assert.ok(msgs.some((m) => m.includes("不在 data.json communities 或 stamps.json partners 中")));
+    const errMsgs = res.errors.map((e) => e.msg);
+    const warnMsgs = res.warnings.map((w) => w.msg);
+    assert.ok(errMsgs.some((m) => m.includes("活動項目必須是物件")));
+    assert.equal(errMsgs.some((m) => m.includes("不在 data.json communities 或 stamps.json partners 中")), false);
+    assert.ok(warnMsgs.some((m) => m.includes("不在 data.json communities 或 stamps.json partners 中")));
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("validateYearData warns on unknown communities in grouped events while still rejecting unknown rewards or stamps communities", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "ccard-check-warn-"));
+  try {
+    await writeFile(
+      path.join(tmpDir, "data.json"),
+      JSON.stringify({
+        communities: [{ name: "GDG Kaohsiung", color: "#EA4335" }],
+        rewards: [{ name: "Bad Reward Org" }],
+      }),
+    );
+    await writeFile(
+      path.join(tmpDir, "stamps.json"),
+      JSON.stringify({
+        communities: [{ id: "bad-stamp", name: "Bad Stamp Org", publicKeys: [] }],
+        partners: [],
+      }),
+    );
+    await writeFile(
+      path.join(tmpDir, "events.json"),
+      JSON.stringify([
+        {
+          community: "External Community",
+          color: "#808080",
+          events: [
+            {
+              date: "2027-01-09",
+              title: "External Event",
+              link: "https://example.com/event",
+              mode: "onsite",
+            },
+          ],
+        },
+      ]),
+    );
+
+    const res = await validateYearData(tmpDir);
+    const errMsgs = res.errors.map((e) => e.msg);
+    const warnMsgs = res.warnings.map((w) => w.msg);
+    assert.ok(warnMsgs.some((m) => m.includes("[0] 社群「External Community」不在 data.json communities 或 stamps.json partners 中")));
+    assert.equal(errMsgs.some((m) => m.includes("External Community")), false);
+    assert.ok(errMsgs.some((m) => m.includes("rewards[0]「Bad Reward Org」不在 communities 中")));
+    assert.ok(errMsgs.some((m) => m.includes("communities[0]「Bad Stamp Org」 不在 data.json communities 中")));
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
   }
