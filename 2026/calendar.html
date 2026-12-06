@@ -169,8 +169,39 @@
               let currentDate = new Date();
               let currentYear = currentDate.getFullYear();
               let currentMonth = currentDate.getMonth(); // 0-indexed
+              const EVENT_MODES = { onsite: "現場", online: "線上", hybrid: "混合" };
               let allEvents = [];
               let holidayMap = new Map(); // date → name
+
+              function normalizeEvents(raw) {
+                if (!Array.isArray(raw)) return [];
+                const out = [];
+                for (const item of raw) {
+                  if (!item || typeof item !== "object") continue;
+                  if (Array.isArray(item.events)) {
+                    for (const ev of item.events) {
+                      if (!ev || typeof ev.date !== "string") continue;
+                      const rawMode = ev.mode || item.mode;
+                      out.push({
+                        date: ev.date,
+                        community: item.community || ev.community || "",
+                        color: ev.color || item.color || "",
+                        title: ev.title ?? item.title ?? "",
+                        description: ev.description ?? item.description ?? "",
+                        link: ev.link ?? item.link ?? "#",
+                        mode: Object.hasOwn(EVENT_MODES, rawMode) ? rawMode : "onsite",
+                      });
+                    }
+                  } else if (typeof item.date === "string") {
+                    out.push({
+                      ...item,
+                      link: item.link ?? "#",
+                      mode: Object.hasOwn(EVENT_MODES, item.mode) ? item.mode : "onsite",
+                    });
+                  }
+                }
+                return out;
+              }
 
               function escapeHtml(s) {
                 return String(s ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -214,14 +245,36 @@
                   .replace(/\n/g, "\\n");
               }
 
-              // Fetch events and holidays
+              // Fetch 2026 + 2027 events and holidays
               Promise.all([
-                fetch("events.json").then((r) => r.json()),
-                fetch("holidays.json").then((r) => r.json()),
+                fetch("events.json").then((r) => {
+                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                  return r.json();
+                }),
+                fetch("../2027/events.json")
+                  .then((r) => (r.ok ? r.json() : []))
+                  .catch(() => []),
+                fetch("holidays.json").then((r) => {
+                  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                  return r.json();
+                }),
+                fetch("../2027/holidays.json")
+                  .then((r) => (r.ok ? r.json() : []))
+                  .catch(() => []),
               ])
-                .then(([events, holidays]) => {
-                  allEvents = events;
-                  holidayMap = new Map(holidays.map((h) => [h.date, h.name]));
+                .then(([events2026, events2027, holidays2026, holidays2027]) => {
+                  allEvents = [
+                    ...normalizeEvents(events2026),
+                    ...normalizeEvents(events2027),
+                  ].sort((a, b) => a.date.localeCompare(b.date));
+                  holidayMap = new Map(
+                    [
+                      ...(Array.isArray(holidays2027) ? holidays2027 : []),
+                      ...(Array.isArray(holidays2026) ? holidays2026 : []),
+                    ]
+                      .filter((h) => h && typeof h.date === "string")
+                      .map((h) => [h.date, h.name]),
+                  );
                   renderCalendar();
                 })
                 .catch((error) => {
