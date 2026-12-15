@@ -279,6 +279,7 @@ JSON 範例：
 
 *   **Claude Code**：執行 `claude mcp add` 互動式新增，或手動把上述 JSON 加到 `~/.claude.json`（全域）或專案的 `.mcp.json`。
 *   **Gemini CLI**：把設定加到 `~/.gemini/settings.json` 的 `mcpServers` 區塊。
+*   **Antigravity CLI（Agy CLI）**：把設定加到 `~/.gemini/antigravity/mcp_config.json` 的 `mcpServers` 區塊。
 *   **Codex CLI**：把設定加到 `~/.codex/config.toml` 的 `[mcp_servers.community-card]` 區段，或專案 `.codex/mcp.json`。
 
 #### 驗證安裝
