@@ -27,7 +27,64 @@
   {
     "community": "PyLadies Kaohsiung",
     "color": "#FA3C0A",
-    "events": []
+    "events": [
+      {
+        "date": "2027-01-13",
+        "title": "職涯交流：資料工程師的工作日常與職涯選擇",
+        "description": "台北 Appier 實體＋線上參與",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202701/",
+        "mode": "online"
+      },
+      {
+        "date": "2027-02-20",
+        "title": "Meshtastic 體驗工作坊",
+        "description": "夢想方舟",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202702/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-03-20",
+        "title": "Python 金融數據工作坊 - 網路爬蟲",
+        "description": "高雄市立圖書館河堤分館＋線上參與",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202703/",
+        "mode": "hybrid"
+      },
+      {
+        "date": "2027-04-18",
+        "title": "Python 金融數據工作坊 - SQL + Flask",
+        "description": "高雄市立圖書館河堤分館＋線上參與",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202704/",
+        "mode": "hybrid"
+      },
+      {
+        "date": "2027-07-24",
+        "title": "Databricks 工作坊",
+        "description": "高雄市立圖書館河堤分館",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202707/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-09-05",
+        "title": "Python 金融數據工作坊 - 資料分析與視覺化",
+        "description": "高雄市立圖書館河堤分館＋線上參與",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202709/",
+        "mode": "hybrid"
+      },
+      {
+        "date": "2027-11-20",
+        "title": "Python 入門工作坊",
+        "description": "高雄市立圖書館河堤分館",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202711/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-11-21",
+        "title": "Python 入門工作坊",
+        "description": "高雄市立圖書館河堤分館",
+        "link": "https://kaohsiung.pyladies.com/events/pyladieskh202711/",
+        "mode": "onsite"
+      }
+    ]
   },
   {
     "community": "KIMU - 高雄獨立遊戲開發者聚會",
