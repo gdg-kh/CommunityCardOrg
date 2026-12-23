@@ -38,7 +38,7 @@ function createDomSandbox({
   };
 
   const documentObj = {
-    title: "2027 高雄社群名牌卡 - 社群月曆",
+    title: "2027 高雄社群月曆",
     currentScript: { dataset },
     querySelector: () => ({ dataset }),
     head: {
