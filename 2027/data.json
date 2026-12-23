@@ -105,13 +105,13 @@
       "name": "GDG Kaohsiung",
       "link": "https://www.facebook.com/groups/GDGKaohsiung",
       "logo": "../assets/logo_gdg_kaohsiung.png",
-      "description": "介紹：<br>參加四場 GDG 舉辦的活動並登記在高雄社群名牌卡上，就可以到 GDG 高雄的活動現場兌換 DevFest 2025 高雄場帆布袋乙個。<br><br>注意事項：<br>1. 帆布袋數量有限，送完為止。<br>2. 需要提前跟活動組織者說，這樣才知道要帶帆布袋到現場。<br>3. 只要是 GDG 舉辦的活動就可以記錄，高雄以外的也符合資格。"
+      "description": "介紹：<br>參加四場 GDG Kaohsiung 舉辦的活動並完成高雄社群護照簽到集章，就可以到 GDG 高雄的活動現場兌換 DevFest 2025 高雄場帆布袋乙個。<br><br>注意事項：<br>1. 帆布袋數量有限，送完為止。<br>2. 需要提前跟活動組織者說，這樣才知道要帶帆布袋到現場。<br>3. 僅計算透過高雄社群護照完成簽到驗證的 GDG Kaohsiung 活動場次。"
     },
     {
       "name": "PyLadies Kaohsiung",
       "link": "https://kaohsiung.pyladies.com/",
       "logo": "../assets/logo_pyladies_kh.png",
-      "description": "介紹：<br>參加任一場社群活動並登記在高雄社群名牌卡上，就可以參加 PyLadies Kaohsiung 的線上活動。<br><br>注意事項：<br>1.請於填寫報名表，附上高雄社群名牌卡的照片。"
+      "description": "介紹：<br>參加任一場其他社群的活動並集章於高雄社群護照，就可以參加 PyLadies Kaohsiung 的線上活動。<br><br>注意事項：<br>1. 請於填寫報名表時，附上高雄社群護照的備份連結。"
     }
   ]
 }
