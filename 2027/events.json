@@ -2,7 +2,92 @@
   {
     "community": "GDG Kaohsiung",
     "color": "#EA4335",
-    "events": []
+    "events": [
+      {
+        "date": "2027-01-05",
+        "title": "TOOCON #49",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-02-16",
+        "title": "TOOCON #50",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-03-09",
+        "title": "TOOCON #51",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-04-13",
+        "title": "TOOCON #52",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-05-04",
+        "title": "TOOCON #53",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-06-08",
+        "title": "TOOCON #54",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-07-06",
+        "title": "TOOCON #55",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-08-03",
+        "title": "TOOCON #56",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-09-07",
+        "title": "TOOCON #57",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-10-05",
+        "title": "TOOCON #58",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-11-09",
+        "title": "TOOCON #59",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      },
+      {
+        "date": "2027-12-07",
+        "title": "TOOCON #60",
+        "description": "",
+        "link": "https://www.facebook.com/groups/toocon/",
+        "mode": "onsite"
+      }
+    ]
   },
   {
     "community": "開發者 Buffet",
