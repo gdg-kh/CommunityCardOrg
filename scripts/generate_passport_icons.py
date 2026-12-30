@@ -1,156 +1,162 @@
+"""依據 assets/passport/icon-master.png 產出既有 5 張跨平台 PWA 規範圖示。"""
+
+import math
 import os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-def create_passport_icon(size, is_maskable=False):
-    # Base canvas
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
+TARGET_BG_RGB = (246, 243, 236)  # #f6f3ec
+TARGET_BG_RGBA = (246, 243, 236, 255)
+STROKE_COLOR_RGBA = (186, 178, 164, 110)
+TARGET_DIR = "assets/passport"
+MASTER_PATH = os.path.join(TARGET_DIR, "icon-master.png")
 
-    bg_color = (20, 33, 46, 255)  # #14212e
-    gold = (234, 179, 8, 255)     # #eab308
-    gold_soft = (250, 204, 21, 255)
-    cream = (248, 249, 250, 255)
-    cyan = (56, 189, 248, 255)
 
-    if is_maskable:
-        # Full bleed background for maskable icons
-        draw.rectangle([0, 0, size, size], fill=bg_color)
-        padding = size * 0.22
-        scale = 0.70
-        corner_radius = size * 0.06
-    else:
-        # Rounded rectangle for normal icons
-        corner_radius = size * 0.22
-        draw.rounded_rectangle([0, 0, size, size], radius=int(corner_radius), fill=bg_color)
-        padding = size * 0.08
-        scale = 1.0
-
-    # Inner passport frame
-    card_left = padding
-    card_top = padding
-    card_right = size - padding
-    card_bottom = size - padding
-
-    # Gold decorative border
-    border_width = max(2, int(size * 0.015 * scale))
+def make_rounded_mask(size: int, radius: int) -> Image.Image:
+    """以 4 倍超取樣繪製平滑圓角遮罩。"""
+    scale = 4
+    hi_size = size * scale
+    mask = Image.new("L", (hi_size, hi_size), 0)
+    draw = ImageDraw.Draw(mask)
     draw.rounded_rectangle(
-        [card_left, card_top, card_right, card_bottom],
-        radius=int(corner_radius if is_maskable else size * 0.08),
-        outline=gold,
-        width=border_width
+        [0, 0, hi_size - 1, hi_size - 1],
+        radius=radius * scale,
+        fill=255,
     )
+    return mask.resize((size, size), Image.Resampling.LANCZOS)
 
-    # Load fonts
-    font_large = None
-    font_small = None
-    font_bold = None
-    font_paths = [
-        "/System/Library/Fonts/STHeiti Medium.ttc",
-        "/Library/Fonts/Arial Unicode.ttf",
-        "/System/Library/Fonts/HelveticaNeue.ttc"
-    ]
-    
-    large_size = int(size * 0.11 * scale)
-    small_size = int(size * 0.085 * scale)
-    year_size = int(size * 0.14 * scale)
 
-    for p in font_paths:
-        if os.path.exists(p):
-            try:
-                font_year = ImageFont.truetype(p, year_size)
-                font_title = ImageFont.truetype(p, large_size)
-                font_sub = ImageFont.truetype(p, small_size)
-                break
-            except Exception:
-                continue
-    else:
-        font_year = ImageFont.load_default()
-        font_title = ImageFont.load_default()
-        font_sub = ImageFont.load_default()
-
-    # Draw Year "2027"
-    year_text = "2027"
-    bbox_year = draw.textbbox((0, 0), year_text, font=font_year)
-    yw = bbox_year[2] - bbox_year[0]
-    year_y = card_top + (card_bottom - card_top) * (0.07 if is_maskable else 0.08)
-    draw.text(((size - yw) / 2, year_y), year_text, fill=gold_soft, font=font_year)
-
-    # Draw Central Stamp Badge
-    center_x = size / 2
-    center_y = size * 0.49
-    outer_r = size * 0.18 * scale
-    inner_r = size * 0.15 * scale
-
-    # Seal outer circle
-    draw.ellipse(
-        [center_x - outer_r, center_y - outer_r, center_x + outer_r, center_y + outer_r],
-        outline=gold,
-        width=max(2, int(size * 0.012 * scale))
+def make_inner_stroke(size: int, radius: int, stroke_width: int) -> Image.Image:
+    """以 4 倍超取樣繪製柔和暖石色內描邊，避免淺米白圖示在純白背景隱形。"""
+    scale = 4
+    hi_size = size * scale
+    hi_stroke = stroke_width * scale
+    layer = Image.new("RGBA", (hi_size, hi_size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    inset = hi_stroke // 2
+    draw.rounded_rectangle(
+        [inset, inset, hi_size - 1 - inset, hi_size - 1 - inset],
+        radius=max(1, radius * scale - inset),
+        outline=STROKE_COLOR_RGBA,
+        width=hi_stroke,
     )
+    return layer.resize((size, size), Image.Resampling.LANCZOS)
 
-    # Seal inner dashed-like / secondary circle
-    draw.ellipse(
-        [center_x - inner_r, center_y - inner_r, center_x + inner_r, center_y + inner_r],
-        outline=(56, 189, 248, 180),
-        width=max(1, int(size * 0.008 * scale))
-    )
 
-    # Four-point star / compass in seal center
-    star_r = size * 0.09 * scale
-    star_points = [
-        (center_x, center_y - star_r),                  # Top
-        (center_x + star_r * 0.28, center_y - star_r * 0.28),
-        (center_x + star_r, center_y),                  # Right
-        (center_x + star_r * 0.28, center_y + star_r * 0.28),
-        (center_x, center_y + star_r),                  # Bottom
-        (center_x - star_r * 0.28, center_y + star_r * 0.28),
-        (center_x - star_r, center_y),                  # Left
-        (center_x - star_r * 0.28, center_y - star_r * 0.28),
-    ]
-    draw.polygon(star_points, fill=gold)
+def crop_square_centered(img: Image.Image, cx: int, cy: int, crop_size: int) -> Image.Image:
+    half = crop_size // 2
+    return img.crop((cx - half, cy - half, cx - half + crop_size, cy - half + crop_size))
 
-    # Tiny center dot
-    dot_r = max(2, int(size * 0.02 * scale))
-    draw.ellipse([center_x - dot_r, center_y - dot_r, center_x + dot_r, center_y + dot_r], fill=bg_color)
 
-    # Draw "社群護照"
-    title_text = "社群護照"
-    bbox_title = draw.textbbox((0, 0), title_text, font=font_title)
-    tw = bbox_title[2] - bbox_title[0]
-    title_y = card_bottom - (card_bottom - card_top) * 0.27
-    draw.text(((size - tw) / 2, title_y), title_text, fill=cream, font=font_title)
-
-    # Draw "COMMUNITY PASSPORT"
-    sub_text = "PASSPORT"
-    bbox_sub = draw.textbbox((0, 0), sub_text, font=font_sub)
-    sw = bbox_sub[2] - bbox_sub[0]
-    sub_y = card_bottom - (card_bottom - card_top) * (0.12 if is_maskable else 0.13)
-    draw.text(((size - sw) / 2, sub_y), sub_text, fill=cyan, font=font_sub)
-
+def apply_radial_feather(img: Image.Image, r_in: float, r_out: float) -> Image.Image:
+    """對外緣套用平滑餘弦徑向羽化至精準底色，避免陰影超界與硬切痕跡。"""
+    w, h = img.size
+    cx = w / 2.0
+    cy = h / 2.0
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x - cx, y - cy)
+            if d >= r_out:
+                px[x, y] = TARGET_BG_RGBA
+            elif d > r_in:
+                t = (d - r_in) / (r_out - r_in)
+                weight = 0.5 * (1.0 - math.cos(math.pi * t))
+                r, g, b, _ = px[x, y]
+                nr = int(round(r * (1.0 - weight) + TARGET_BG_RGB[0] * weight))
+                ng = int(round(g * (1.0 - weight) + TARGET_BG_RGB[1] * weight))
+                nb = int(round(b * (1.0 - weight) + TARGET_BG_RGB[2] * weight))
+                px[x, y] = (nr, ng, nb, 255)
+            else:
+                r, g, b, _ = px[x, y]
+                px[x, y] = (r, g, b, 255)
     return img
 
-def main():
-    target_dir = "assets/passport"
-    os.makedirs(target_dir, exist_ok=True)
 
-    # Generate icons
-    icon_192 = create_passport_icon(192, is_maskable=False)
-    icon_192.save(os.path.join(target_dir, "icon-192.png"), "PNG")
+def build_rounded_icon(
+    master: Image.Image,
+    size: int,
+    radius: int,
+    stroke_width: int,
+    crop_size: int = 820,
+    cy: int = 518,
+) -> Image.Image:
+    cropped = crop_square_centered(master, 512, cy, crop_size).convert("RGBA")
+    canvas = cropped.resize((size, size), Image.Resampling.LANCZOS)
+    stroke_layer = make_inner_stroke(size, radius, stroke_width)
+    canvas = Image.alpha_composite(canvas, stroke_layer)
+    mask = make_rounded_mask(size, radius)
+    canvas.putalpha(mask)
+    return canvas
 
-    icon_maskable_192 = create_passport_icon(192, is_maskable=True)
-    icon_maskable_192.save(os.path.join(target_dir, "icon-maskable-192.png"), "PNG")
 
-    icon_512 = create_passport_icon(512, is_maskable=False)
-    icon_512.save(os.path.join(target_dir, "icon-512.png"), "PNG")
+def build_maskable_icon(
+    master: Image.Image,
+    size: int,
+    scaled_size: int,
+    paste_pos: tuple[int, int],
+    r_in: float,
+    r_out: float,
+) -> Image.Image:
+    canvas = Image.new("RGBA", (size, size), TARGET_BG_RGBA)
+    resized = master.resize((scaled_size, scaled_size), Image.Resampling.LANCZOS).convert("RGBA")
+    canvas.paste(resized, paste_pos)
+    return apply_radial_feather(canvas, r_in, r_out)
 
-    icon_maskable = create_passport_icon(512, is_maskable=True)
-    icon_maskable.save(os.path.join(target_dir, "icon-maskable-512.png"), "PNG")
 
-    # iOS applies its own rounded squircle mask; transparent corners would render as black
-    apple_icon = create_passport_icon(180, is_maskable=True)
-    apple_icon.save(os.path.join(target_dir, "apple-touch-icon.png"), "PNG")
+def build_apple_touch_icon(master: Image.Image, size: int = 180, crop_size: int = 860, cy: int = 518) -> Image.Image:
+    cropped = crop_square_centered(master, 512, cy, crop_size).convert("RGB")
+    return cropped.resize((size, size), Image.Resampling.LANCZOS)
 
-    print("Passport icons successfully generated in", target_dir)
+
+def inspect_icon(label: str, img: Image.Image, kind: str) -> None:
+    w, h = img.size
+    cx, cy = w / 2.0, h / 2.0
+    px = img.load()
+    max_r = 0.0
+    transparent_count = 0
+
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if img.mode == "RGBA":
+                r, g, b, a = p
+                if a < 255:
+                    transparent_count += 1
+            else:
+                r, g, b = p
+                a = 255
+
+            if kind == "maskable":
+                if (r, g, b) != TARGET_BG_RGB:
+                    max_r = max(max_r, math.hypot(x - cx, y - cy))
+            else:
+                if a > 0 and (r, g, b) != TARGET_BG_RGB:
+                    max_r = max(max_r, math.hypot(x - cx, y - cy))
+
+    pct = (max_r / w) * 100.0
+    print(f"- {label}: {w}x{h} {img.mode}, max_r={max_r:.2f}px ({pct:.1f}%), transparent_px={transparent_count}")
+
+
+def main() -> None:
+    os.makedirs(TARGET_DIR, exist_ok=True)
+    master = Image.open(MASTER_PATH).convert("RGBA")
+
+    outputs = [
+        ("icon-512.png", build_rounded_icon(master, 512, 112, 2), "any"),
+        ("icon-192.png", build_rounded_icon(master, 192, 42, 1), "any"),
+        ("icon-maskable-512.png", build_maskable_icon(master, 512, 466, (23, 22), 184.0, 200.0), "maskable"),
+        ("icon-maskable-192.png", build_maskable_icon(master, 192, 175, (8, 8), 69.0, 75.0), "maskable"),
+        ("apple-touch-icon.png", build_apple_touch_icon(master, 180, 860, 518), "apple"),
+    ]
+
+    print(f"Generating {len(outputs)} PWA icons in {TARGET_DIR}:")
+    for filename, img, kind in outputs:
+        out_path = os.path.join(TARGET_DIR, filename)
+        img.save(out_path, "PNG")
+        inspect_icon(filename, img, kind)
+
+    print("All 5 PWA icons successfully generated.")
+
 
 if __name__ == "__main__":
     main()
