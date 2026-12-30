@@ -54,6 +54,11 @@ if (manifest) {
 
   const hasMaskable = (manifest.icons || []).some((i) => i.purpose?.includes("maskable"));
   assert(hasMaskable, "Manifest 包含 maskable 圖示供 Android 支援");
+
+  const hasMixedAnyMaskable = (manifest.icons || []).some(
+    (i) => i.purpose?.includes("any") && i.purpose?.includes("maskable"),
+  );
+  assert(!hasMixedAnyMaskable, "Manifest 不得將 any 與 maskable 混用於同一圖示項目");
 }
 
 console.log("\n=== 2. 驗證 Service Worker (sw.js) ===");
@@ -236,24 +241,28 @@ for (const p of registeredPages) {
   assert(c.includes('{ scope: "./" }'), `${p} 註冊 Service Worker 時明確指定 { scope: "./" }`);
 }
 
-console.log("\n=== 9. 驗證 Maskable 圖示安全邊界（最遠像素點 <= 204.8px） ===");
+console.log("\n=== 9. 驗證全套 PWA 圖示像素、不透明度、單色格式與安全邊界 ===");
 function getPngPixels(buf) {
   let pos = 8;
   const idatChunks = [];
-  let width = 0, height = 0;
+  let width = 0, height = 0, colorType = 6;
   while (pos < buf.length) {
     const len = buf.readUInt32BE(pos);
     const type = buf.toString("ascii", pos + 4, pos + 8);
     if (type === "IHDR") {
       width = buf.readUInt32BE(pos + 8);
       height = buf.readUInt32BE(pos + 12);
+      colorType = buf.readUInt8(pos + 17);
     } else if (type === "IDAT") {
       idatChunks.push(buf.subarray(pos + 8, pos + 8 + len));
     }
     pos += 12 + len;
   }
+  const bpp = colorType === 2 ? 3 : 4;
+  if (colorType !== 2 && colorType !== 6) {
+    throw new Error(`不支援的 PNG colorType: ${colorType}`);
+  }
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
-  const bpp = 4;
   const stride = width * bpp;
   const pixels = Buffer.alloc(width * height * 4);
   let rawOffset = 0;
@@ -284,45 +293,81 @@ function getPngPixels(buf) {
       }
       currentRow[x] = reconstructed;
     }
-    currentRow.copy(pixels, y * stride);
+    for (let x = 0; x < width; x++) {
+      const dstIdx = (y * width + x) * 4;
+      const srcIdx = x * bpp;
+      pixels[dstIdx] = currentRow[srcIdx];
+      pixels[dstIdx + 1] = currentRow[srcIdx + 1];
+      pixels[dstIdx + 2] = currentRow[srcIdx + 2];
+      pixels[dstIdx + 3] = bpp === 4 ? currentRow[srcIdx + 3] : 255;
+    }
     prevRow = currentRow;
   }
-  return { width, height, pixels };
+  return { width, height, colorType, pixels };
 }
 
-const maskable512Buf = await readFile(path.resolve("assets/passport/icon-maskable-512.png"));
-const { width: mWidth, height: mHeight, pixels: mPixels } = getPngPixels(maskable512Buf);
-const mcx = mWidth / 2;
-const mcy = mHeight / 2;
-let maxDist512 = 0;
-for (let y = 0; y < mHeight; y++) {
-  for (let x = 0; x < mWidth; x++) {
-    const idx = (y * mWidth + x) * 4;
-    const r = mPixels[idx], g = mPixels[idx + 1], b = mPixels[idx + 2];
-    if (r !== 20 || g !== 33 || b !== 46) {
-      const d = Math.hypot(x - mcx, y - mcy);
-      if (d > maxDist512) maxDist512 = d;
-    }
-  }
-}
-assert(maxDist512 <= 204.8, `icon-maskable-512.png 最遠前景點 (${maxDist512.toFixed(2)}px) <= 204.8px (40% 安全圓半徑)`);
+function checkMaskable(file, expectedSize, maxSafeRadius) {
+  return readFile(path.resolve(file)).then((buf) => {
+    const { width, height, pixels } = getPngPixels(buf);
+    assert(width === expectedSize && height === expectedSize, `${file} 尺寸為 ${expectedSize}x${expectedSize}`);
 
-const maskable192Buf = await readFile(path.resolve("assets/passport/icon-maskable-192.png"));
-const { width: mWidth192, height: mHeight192, pixels: mPixels192 } = getPngPixels(maskable192Buf);
-const mcx192 = mWidth192 / 2;
-const mcy192 = mHeight192 / 2;
-let maxDist192 = 0;
-for (let y = 0; y < mHeight192; y++) {
-  for (let x = 0; x < mWidth192; x++) {
-    const idx = (y * mWidth192 + x) * 4;
-    const r = mPixels192[idx], g = mPixels192[idx + 1], b = mPixels192[idx + 2];
-    if (r !== 20 || g !== 33 || b !== 46) {
-      const d = Math.hypot(x - mcx192, y - mcy192);
-      if (d > maxDist192) maxDist192 = d;
+    const cornerIndices = [
+      0,
+      (width - 1) * 4,
+      (height - 1) * width * 4,
+      ((height - 1) * width + (width - 1)) * 4,
+    ];
+    const bgR = pixels[cornerIndices[0]];
+    const bgG = pixels[cornerIndices[0] + 1];
+    const bgB = pixels[cornerIndices[0] + 2];
+    const cornersUniform = cornerIndices.every(
+      (idx) =>
+        pixels[idx] === bgR &&
+        pixels[idx + 1] === bgG &&
+        pixels[idx + 2] === bgB &&
+        pixels[idx + 3] === 255,
+    );
+    assert(cornersUniform, `${file} 四角滿版底色一致且不透明 (rgb(${bgR}, ${bgG}, ${bgB}))`);
+
+    const cx = width / 2;
+    const cy = height / 2;
+    let maxDist = 0;
+    let transparentPx = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4;
+        const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2], a = pixels[idx + 3];
+        if (a < 255) transparentPx++;
+        if (r !== bgR || g !== bgG || b !== bgB) {
+          const d = Math.hypot(x - cx, y - cy);
+          if (d > maxDist) maxDist = d;
+        }
+      }
     }
-  }
+    assert(transparentPx === 0, `${file} 無透明像素 (實際 ${transparentPx})`);
+    assert(maxDist <= maxSafeRadius, `${file} 最遠前景點 (${maxDist.toFixed(2)}px) <= ${maxSafeRadius}px (40% 安全圓半徑)`);
+  });
 }
-assert(maxDist192 <= 76.8, `icon-maskable-192.png 最遠前景點 (${maxDist192.toFixed(2)}px) <= 76.8px (40% 安全圓半徑)`);
+
+await checkMaskable("assets/passport/icon-maskable-512.png", 512, 204.8);
+await checkMaskable("assets/passport/icon-maskable-192.png", 192, 76.8);
+
+for (const { file, size } of [
+  { file: "assets/passport/icon-512.png", size: 512 },
+  { file: "assets/passport/icon-192.png", size: 192 },
+]) {
+  const { width, height } = getPngPixels(await readFile(path.resolve(file)));
+  assert(width === size && height === size, `${file} 尺寸為 ${size}x${size}`);
+}
+
+const appleBuf = await readFile(path.resolve("assets/passport/apple-touch-icon.png"));
+const { width: aW, height: aH, pixels: aPx } = getPngPixels(appleBuf);
+let appleTransparent = 0;
+for (let i = 3; i < aPx.length; i += 4) {
+  if (aPx[i] < 255) appleTransparent++;
+}
+assert(aW === 180 && aH === 180, `assets/passport/apple-touch-icon.png 尺寸為 180x180`);
+assert(appleTransparent === 0, `apple-touch-icon.png 無透明像素 (實際 ${appleTransparent})`);
 
 console.log("\n=== 10. 驗證 .nav-2027 的 Grid 四等分與 min-width: 0 ===");
 assert(indexCss.includes("display: grid !important"), "index.css 包含 display: grid !important");
