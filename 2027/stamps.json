@@ -96,7 +96,17 @@
         "image": "../assets/stamps/logo_kaohsiung_word_press_v2.png",
         "mode": "shared"
       },
-      "publicKeys": []
+      "publicKeys": [
+        {
+          "kid": "2027a",
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "IQP1jNaWN25pU45hOk_3ptF54HAjYH0WSooXwG3A5uI",
+            "y": "-ezLhtYACVO4PWkA7haYekmc1xcO-wvNVBQcFcMujAI"
+          }
+        }
+      ]
     },
     {
       "id": "second-space",
